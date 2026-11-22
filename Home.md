@@ -4,8 +4,8 @@ See the **menu to the right** for content 👉
 
 This wiki currently documents the production-ready Carmine v3 API.
 
-The experimental rewrite is deliberately kept separate on the
-[Carmine v4 preview](./5-Carmine-v4-preview) page. Its APIs may still change.
+Carmine v4 is available as a preview, documented separately in the
+[v4 preview guide](./5-Carmine-v4). Its API may still change.
 
 # Contributions welcome
 

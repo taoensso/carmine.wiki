@@ -1,3 +1,8 @@
+> This page documents the v3 message queue. Carmine v4 includes a port of it
+> (`taoensso.carmine-v4.message-queue`) with the same delivery semantics and
+> Redis data, so v3 and v4 clients can share queues. See the
+> [v4 preview guide](./5-Carmine-v4#message-queue) for changes and migration.
+
 Carmine includes a simple **distributed message queue** originally inspired by a [post](http://oldblog.antirez.com/post/250) by Redis's original author Salvatore Sanfilippo.
 
 # API
@@ -53,16 +58,8 @@ See linked docstrings below for features and usage:
 The following semantics are provided:
 
 - Messages are **persistent** (durable as per Redis config).
-- Messages are **handled once and only once** (lock based).
+- Delivery is **at-least-once** (lock based). Lock expiry permits redelivery and concurrent handling; handlers should be idempotent. Use `lock-extend!` to renew locks during long-running work.
 - Messages are **handled in loose order** (exact order may be affected by the number of concurrent handler threads, and retry/backoff features, etc.).
 - Messages are **fault-tolerant** (preserved until acknowledged as handled).
 - Messages support optional per-message **de-duplication**, preventing the same message from being simultaneously queued more than once within a configurable per-message backoff period.
 - Messages are serialized with [Nippy](https://www.taoensso.com/nippy) and stored as [byte strings](https://redis.io/docs/latest/develop/data-types/strings) in Redis hashes, so each serialized message has a **maximum size of 512MiB**. You'll normally want to use *much* smaller messages though (typically small maps or UUIDs/pointers to larger data stores when necessary).
-
-# Carmine v4 preview
-
-This page documents the v3 queue. Carmine v4 includes a separate Redis 7+
-queue with fenced, at-least-once delivery and non-destructive snapshot tooling
-for a paused v3 queue. See the compartmentalized
-[Carmine v4 preview](./5-Carmine-v4-preview#message-queue) for its motivation,
-high-level contract, and links to the exact API documentation.
